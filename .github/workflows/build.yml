@@ -26,7 +26,14 @@ jobs:
       - name: Build release APK
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: gradle :app:assembleRelease --stacktrace
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease 2>&1 | tee build.log || {
+            { echo '### Kotlin errors'; echo '```'; grep '^e:' build.log | head -n 40; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "===== ERRORS ====="
+            grep '^e:' build.log | head -n 40
+            exit 1
+          }
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk Xflox-Fast-Browser.apk
       - uses: actions/upload-artifact@v4
