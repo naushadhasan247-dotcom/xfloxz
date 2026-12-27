@@ -211,10 +211,10 @@ class Browser(val act: ComponentActivity) {
     fun open(input: String) {
         val s = input.trim()
         if (s.isEmpty()) return
-        val url = asUrl(s) ?: (ENGINES.getValue(engine) + Uri.encode(s))
+        val typed = asUrl(s) ?: (ENGINES.getValue(engine) + Uri.encode(s))
         tab.home = false
         tab.pending = ""
-        val url = if (httpsOnly) secure(url) else url
+        val url = if (httpsOnly) secure(typed) else typed
         auto(tab, url)
         tab.web.loadUrl(url)
     }
